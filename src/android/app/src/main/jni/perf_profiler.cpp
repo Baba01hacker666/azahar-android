@@ -66,6 +66,7 @@ void PerfProfiler::RecordFrame(std::chrono::nanoseconds frame_time,
     if (ns <= 0) {
         return;
     }
+    std::scoped_lock lock{mutex};
     samples_ns[write_index] = ns;
     write_index = (write_index + 1) % kWindowSize;
     if (sample_count < kWindowSize) {
@@ -80,6 +81,7 @@ void PerfProfiler::RecordFrame(std::chrono::nanoseconds frame_time,
 }
 
 void PerfProfiler::Reset() {
+    std::scoped_lock lock{mutex};
     samples_ns.fill(0);
     write_index = 0;
     sample_count = 0;
@@ -88,6 +90,7 @@ void PerfProfiler::Reset() {
 }
 
 PerfProfiler::Snapshot PerfProfiler::GetSnapshot() const {
+    std::scoped_lock lock{mutex};
     Snapshot snap{};
     snap.total_frames = total_frames;
     snap.dropped_frames = dropped_frames;
@@ -115,4 +118,20 @@ PerfProfiler::Snapshot PerfProfiler::GetSnapshot() const {
     snap.min_ms = NsToMs(static_cast<double>(sorted[0]));
     snap.max_ms = NsToMs(static_cast<double>(sorted[sample_count - 1]));
     return snap;
+}
+
+std::vector<double> PerfProfiler::GetRecentFrameTimesMs() const {
+    std::scoped_lock lock{mutex};
+    std::vector<double> history;
+    history.reserve(sample_count);
+    if (sample_count == 0) {
+        return history;
+    }
+    const std::size_t start =
+        sample_count < kWindowSize ? 0 : write_index % kWindowSize;
+    for (std::size_t i = 0; i < sample_count; ++i) {
+        const std::size_t index = (start + i) % kWindowSize;
+        history.push_back(NsToMs(static_cast<double>(samples_ns[index])));
+    }
+    return history;
 }

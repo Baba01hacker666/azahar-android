@@ -28,6 +28,10 @@
     <string name="custom_driver_not_supported_description">Custom driver loading isn\'t currently supported for this device.\nCheck this option again in the future to see if support was added!</string>
     <string name="custom_driver_non_adreno_warning">Non Adreno GPU detected</string>
     <string name="custom_driver_non_adreno_warning_description">Most custom drivers are built for Qualcomm Adreno GPUs, only install a driver made for your GPU. If a driver fails to load, Azahar will fall back to the system driver. If applications crash, select \"System GPU driver\".</string>
+    <string name="gpu_driver_preset_adreno">Detected: %1$s\nSnapdragon/Adreno preset — custom Adreno and Turnip drivers are supported.</string>
+    <string name="gpu_driver_preset_mali">Detected: %1$s\nMali preset — use the system driver; custom Adreno drivers are not compatible.</string>
+    <string name="gpu_driver_preset_xclipse">Detected: %1$s\nXclipse preset — use the system driver; custom Adreno drivers are not compatible.</string>
+    <string name="gpu_driver_preset_generic">Detected: %1$s\nUnknown GPU preset — use only drivers built for your GPU.</string>
     <string name="share_log_not_found">No log file found</string>
     <string name="select_games_folder">Select Applications Folder</string>
     <string name="select_games_folder_description">Allows Azahar to populate the application list</string>

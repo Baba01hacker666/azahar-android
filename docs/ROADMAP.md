@@ -19,10 +19,10 @@
 
 ## Next Up (High Impact)
 
-- [ ] **Attach renderer thread TID to ADPF:** Call `performance_hint->AddThread(tid)` when Vulkan/GLES rendering threads start on Android 14+
-- [ ] **Expose `PerfProfiler` to Kotlin UI:** Add JNI bridge for live 1% low FPS, p95/p99 frametimes, and frametime graph overlay
-- [ ] **Vulkan & shader performance:** Improve async shader compilation, pipeline cache warm-up, and custom driver (`libadrenotools`) presets for Snapdragon/Mali/Xclipse
-- [ ] **Optional UI cleanup:** Remove the unused "Enable RPC Server" toggle from Android settings XML/Kotlin since `ENABLE_SCRIPTING=OFF`
+- [x] **Attach renderer thread TID to ADPF:** GLES present thread, Vulkan present thread, and Vulkan scheduler worker thread now register with `EmuWindow_Android::RegisterRenderThread()` (queued until the ADPF session exists, then attached via `AddThread`). `PerformanceHintSession` is thread-safe.
+- [x] **Expose `PerfProfiler` to Kotlin UI:** Added thread-safe `PerfProfiler` snapshot/history accessors, JNI `getPerfProfilerStats`/`getPerfProfilerHistory`, overlay text for 1% low FPS and p95/p99 frametimes, and a frametime graph view (`PerfOverlayGraphView`).
+- [x] **Vulkan & shader performance:** Async shader compilation now defaults on, glslang initialization is thread-safe for worker pools, worker pools are capped to leave CPU headroom, shader cache maps are pre-reserved during warm-up, and the GPU driver manager detects Snapdragon/Adreno, Mali, and Xclipse presets.
+- [x] **Optional UI cleanup:** Removed the "Enable RPC Server" toggle from Android settings (`BooleanSetting` and `SettingsFragmentPresenter`) since `ENABLE_SCRIPTING=OFF`.
 
 ## Later (Features & UX)
 

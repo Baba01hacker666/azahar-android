@@ -642,6 +642,10 @@ bool ShaderDiskCache::InitVSCache(const std::atomic_bool& stop_loading,
         RecreateCache(*regenerate_file, CacheFileType::VS_CACHE);
     }
 
+    programmable_vertex_cache.reserve(tot_entries);
+    programmable_vertex_map.reserve(tot_entries);
+    known_vertex_programs.reserve(tot_entries);
+
     CacheEntry::CacheEntryHeader curr_header = curr.Header();
     size_t curr_offset = curr.Position();
 
@@ -954,6 +958,9 @@ bool ShaderDiskCache::InitFSCache(const std::atomic_bool& stop_loading,
         RecreateCache(*regenerate_file, CacheFileType::FS_CACHE);
     }
 
+    fragment_shaders.reserve(tot_entries);
+    reg_hash_to_fs.reserve(tot_entries);
+
     CacheEntry::CacheEntryHeader curr_header = curr.Header();
     size_t curr_offset = curr.Position();
 
@@ -1177,6 +1184,9 @@ bool ShaderDiskCache::InitGSCache(const std::atomic_bool& stop_loading,
         RecreateCache(*regenerate_file, CacheFileType::GS_CACHE);
     }
 
+    fixed_geometry_shaders.reserve(tot_entries);
+    known_geometry_shaders.reserve(tot_entries);
+
     CacheEntry::CacheEntryHeader curr_header = curr.Header();
     size_t curr_offset = curr.Position();
 
@@ -1378,6 +1388,10 @@ bool ShaderDiskCache::InitPLCache(const std::atomic_bool& stop_loading,
         cleanup_on_error();
         return false;
     }
+
+    graphics_pipelines.reserve(tot_entries);
+    known_graphic_pipelines.reserve(tot_entries);
+    loaded_cached_pipelines.reserve(tot_entries);
 
     size_t current_callback_index = 0;
     size_t tot_callback_index = tot_entries - 1;

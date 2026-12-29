@@ -214,6 +214,18 @@ object NativeLibrary {
     external fun getPerfStats(): DoubleArray
 
     /**
+     * Returns PerfProfiler statistics:
+     * [avg_fps, avg_frame_ms, low_1pct_fps, low_01pct_fps, p50_ms, p95_ms, p99_ms, min_ms,
+     * max_ms, total_frames, dropped_frames, sample_count]
+     */
+    external fun getPerfProfilerStats(): DoubleArray
+
+    /**
+     * Returns recent frame times in milliseconds, oldest to newest.
+     */
+    external fun getPerfProfilerHistory(): DoubleArray
+
+    /**
      * Notifies the core emulation that the layout should be updated
      */
     external fun updateFramebuffer(isPortrait: Boolean)

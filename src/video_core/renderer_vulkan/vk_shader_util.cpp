@@ -3,6 +3,7 @@
 // Refer to the misc/licenses/gplv2.txt file included.
 
 #include <memory>
+#include <mutex>
 #include <SPIRV/GlslangToSpv.h>
 #include <glslang/Include/ResourceLimits.h>
 #include <glslang/Public/ShaderLang.h>
@@ -142,21 +143,21 @@ EShLanguage ToEshShaderStage(vk::ShaderStageFlagBits stage) {
 }
 
 bool InitializeCompiler() {
+    static std::once_flag init_flag;
     static bool glslang_initialized = false;
 
-    if (glslang_initialized) {
-        return true;
-    }
+    // Multiple async shader worker threads can compile at the same time,
+    // so guard the one-time glslang initialization.
+    std::call_once(init_flag, []() {
+        if (!glslang::InitializeProcess()) {
+            LOG_CRITICAL(Render_Vulkan, "Failed to initialize glslang shader compiler");
+            return;
+        }
+        std::atexit([]() { glslang::FinalizeProcess(); });
+        glslang_initialized = true;
+    });
 
-    if (!glslang::InitializeProcess()) {
-        LOG_CRITICAL(Render_Vulkan, "Failed to initialize glslang shader compiler");
-        return false;
-    }
-
-    std::atexit([]() { glslang::FinalizeProcess(); });
-
-    glslang_initialized = true;
-    return true;
+    return glslang_initialized;
 }
 } // Anonymous namespace
 

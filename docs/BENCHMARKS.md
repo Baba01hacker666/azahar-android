@@ -30,7 +30,9 @@ The `headless-bench` job in `.github/workflows/build.yml` runs this check automa
 
 ## 2. On-Device `PerfProfiler` Metrics
 
-Every **300 frames** (~5 seconds at 60 FPS), `EmuWindow_Android::ReportFrameWork()` logs a structured JSON snapshot to Android logcat under `Frontend`:
+`PerfProfiler` is thread-safe and exposes the same snapshot and recent frame-time history to the Android UI via JNI (`getPerfProfilerStats()` / `getPerfProfilerHistory()`). When the performance overlay is enabled, it displays average FPS, 1% low FPS, p95/p99 frametimes, and a live frametime graph.
+
+Every **300 frames** (~5 seconds at 60 FPS), `EmuWindow_Android::ReportFrameWork()` also logs a structured JSON snapshot to Android logcat under `Frontend`:
 
 ```text
 PerfProfiler: {"avg_fps":58.82,"avg_frame_ms":17.000,"low_1pct_fps":20.00,"low_01pct_fps":20.00,"p50_ms":16.667,"p95_ms":16.667,"p99_ms":17.000,"min_ms":16.667,"max_ms":50.000,"total_frames":100,"dropped_frames":1,"sample_count":100}

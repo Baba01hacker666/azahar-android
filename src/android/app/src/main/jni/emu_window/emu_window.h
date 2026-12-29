@@ -35,6 +35,18 @@ public:
 
     void DoneCurrent() override;
 
+    void RegisterRenderThread() override;
+
+    /// Returns a snapshot of the frame-time profiler.
+    PerfProfiler::Snapshot GetPerfSnapshot() const {
+        return perf_profiler.GetSnapshot();
+    }
+
+    /// Returns recent frame times in milliseconds, oldest to newest.
+    std::vector<double> GetPerfHistoryMs() const {
+        return perf_profiler.GetRecentFrameTimesMs();
+    }
+
     virtual void TryPresenting() {}
     virtual bool WaitForFrame(std::chrono::milliseconds timeout) {
         return false;
@@ -76,6 +88,8 @@ protected:
     std::unique_ptr<Frontend::GraphicsContext> core_context;
 
 private:
+    std::mutex performance_hint_mutex;
     std::unique_ptr<PerformanceHintSession> performance_hint;
+    std::vector<int32_t> pending_render_tids;
     PerfProfiler perf_profiler;
 };

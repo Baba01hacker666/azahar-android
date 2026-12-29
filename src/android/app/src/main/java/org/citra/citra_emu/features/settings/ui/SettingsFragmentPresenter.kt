@@ -2002,16 +2002,6 @@ class SettingsFragmentPresenter(
             add(
                 SwitchSetting(
                     editingSettings,
-                    BooleanSetting.ENABLE_RPC_SERVER,
-                    R.string.enable_rpc_server,
-                    R.string.enable_rpc_server_desc,
-                    BooleanSetting.ENABLE_RPC_SERVER.key,
-                    BooleanSetting.ENABLE_RPC_SERVER.defaultValue
-                )
-            )
-            add(
-                SwitchSetting(
-                    editingSettings,
                     BooleanSetting.TOGGLE_UNIQUE_DATA_CONSOLE_TYPE,
                     R.string.toggle_unique_data_console_type,
                     R.string.toggle_unique_data_console_type_desc,

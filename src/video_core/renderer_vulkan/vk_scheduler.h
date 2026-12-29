@@ -13,6 +13,10 @@
 #include "video_core/renderer_vulkan/vk_master_semaphore.h"
 #include "video_core/renderer_vulkan/vk_resource_pool.h"
 
+namespace Frontend {
+class EmuWindow;
+}
+
 namespace Vulkan {
 
 enum class StateFlags {
@@ -28,7 +32,7 @@ class Instance;
 /// OpenGL-like operations on Vulkan command buffers.
 class Scheduler {
 public:
-    explicit Scheduler(const Instance& instance);
+    explicit Scheduler(const Instance& instance, Frontend::EmuWindow* window = nullptr);
     ~Scheduler();
 
     /// Sends the current execution context to the GPU.
@@ -208,6 +212,7 @@ private:
     std::condition_variable_any event_cv;
     std::jthread worker_thread;
     bool use_worker_thread;
+    Frontend::EmuWindow* emu_window = nullptr;
 };
 
 } // namespace Vulkan

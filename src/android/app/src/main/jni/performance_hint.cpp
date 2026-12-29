@@ -82,12 +82,14 @@ PerformanceHintSession::PerformanceHintSession(std::chrono::nanoseconds target)
 }
 
 PerformanceHintSession::~PerformanceHintSession() {
+    std::scoped_lock lock{mutex};
     if (session) {
         GetApi()->close_session(session);
     }
 }
 
 bool PerformanceHintSession::AddThread(int32_t tid) {
+    std::scoped_lock lock{mutex};
     if (!session || tid <= 0) {
         return false;
     }
@@ -111,6 +113,7 @@ bool PerformanceHintSession::AddThread(int32_t tid) {
 
 void PerformanceHintSession::ReportWork(std::chrono::nanoseconds actual,
                                         std::chrono::nanoseconds target) {
+    std::scoped_lock lock{mutex};
     if (!session) {
         return;
     }

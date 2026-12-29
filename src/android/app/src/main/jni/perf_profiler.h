@@ -8,7 +8,9 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <mutex>
 #include <string>
+#include <vector>
 
 /// Zero-allocation rolling frame-time profiler for Android benchmarks.
 /// Computes FPS, 1% / 0.1% lows, percentiles, and dropped frames on demand.
@@ -43,12 +45,17 @@ public:
     /// Computes a statistical snapshot over the current ring buffer window.
     Snapshot GetSnapshot() const;
 
+    /// Returns the frame times (in milliseconds) in the window, oldest to newest.
+    std::vector<double> GetRecentFrameTimesMs() const;
+
     /// Returns total frames recorded since creation or last Reset().
     std::uint64_t GetTotalFrames() const {
+        std::scoped_lock lock{mutex};
         return total_frames;
     }
 
 private:
+    mutable std::mutex mutex;
     std::array<std::int64_t, kWindowSize> samples_ns{};
     std::size_t write_index{};
     std::size_t sample_count{};

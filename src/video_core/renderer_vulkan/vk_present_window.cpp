@@ -316,6 +316,7 @@ void PresentWindow::WaitPresent() {
 
 void PresentWindow::PresentThread(std::stop_token token) {
     Common::SetCurrentThreadName("VulkanPresent");
+    emu_window.RegisterRenderThread();
     while (!token.stop_requested()) {
         std::unique_lock lock{queue_mutex};
 

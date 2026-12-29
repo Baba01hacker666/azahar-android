@@ -73,7 +73,16 @@ class DriverManagerFragment : Fragment() {
             getDriver.launch(arrayOf("application/zip"))
         }
 
-        if (savedInstanceState == null && !GpuDriverHelper.isAdrenoGpu()) {
+        val driverPreset = GpuDriverHelper.gpuDriverPreset
+        val presetSummary = when (driverPreset) {
+            GpuDriverHelper.GpuDriverPreset.ADRENO -> R.string.gpu_driver_preset_adreno
+            GpuDriverHelper.GpuDriverPreset.MALI -> R.string.gpu_driver_preset_mali
+            GpuDriverHelper.GpuDriverPreset.XCLIPSE -> R.string.gpu_driver_preset_xclipse
+            GpuDriverHelper.GpuDriverPreset.GENERIC -> R.string.gpu_driver_preset_generic
+        }
+        binding.gpuVendorInfo.text = getString(presetSummary, GpuDriverHelper.gpuRendererName)
+
+        if (savedInstanceState == null && driverPreset != GpuDriverHelper.GpuDriverPreset.ADRENO) {
             MessageDialogFragment.newInstance(
                 R.string.custom_driver_non_adreno_warning,
                 R.string.custom_driver_non_adreno_warning_description

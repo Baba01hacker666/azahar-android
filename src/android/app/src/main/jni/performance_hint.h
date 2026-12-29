@@ -6,6 +6,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <mutex>
 #include <vector>
 
 struct APerformanceHintSession;
@@ -29,25 +30,30 @@ public:
 
     /// Returns true if an active ADPF session was successfully created.
     bool IsActive() const {
+        std::scoped_lock lock{mutex};
         return session != nullptr;
     }
 
     /// Returns the number of frames reported to this session.
     std::uint64_t GetReportedFrames() const {
+        std::scoped_lock lock{mutex};
         return reported_frames;
     }
 
     /// Returns the number of thread IDs registered with this session.
     std::size_t GetTrackedThreadCount() const {
+        std::scoped_lock lock{mutex};
         return thread_ids.size();
     }
 
     /// Returns the device's preferred ADPF update rate in nanoseconds, or -1 if unavailable.
     std::int64_t GetPreferredUpdateRateNanos() const {
+        std::scoped_lock lock{mutex};
         return preferred_update_rate_ns;
     }
 
 private:
+    mutable std::mutex mutex;
     APerformanceHintSession* session{};
     std::chrono::nanoseconds current_target{};
     std::vector<int32_t> thread_ids;

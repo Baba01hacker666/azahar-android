@@ -173,6 +173,7 @@ static Camera::NDK::Factory* g_ndk_factory{};
 
 static void PresentLoop(std::stop_token stop_token) {
     Common::SetCurrentThreadName("GLPresent");
+    window->RegisterRenderThread();
     while (!stop_token.stop_requested()) {
         if (!window->WaitForFrame(std::chrono::milliseconds(100))) {
             continue;
@@ -1047,6 +1048,55 @@ jdoubleArray Java_org_citra_citra_1emu_NativeLibrary_getPerfStats(JNIEnv* env,
     }
 
     return j_stats;
+}
+
+jdoubleArray Java_org_citra_citra_1emu_NativeLibrary_getPerfProfilerStats(JNIEnv* env,
+                                                                         [[maybe_unused]] jobject obj) {
+    constexpr jsize kStatsSize = 12;
+    jdoubleArray j_stats = env->NewDoubleArray(kStatsSize);
+    if (!j_stats) {
+        return nullptr;
+    }
+
+    double stats[kStatsSize] = {};
+    {
+        std::scoped_lock lock{surface_mutex};
+        if (window) {
+            const auto snap = window->GetPerfSnapshot();
+            stats[0] = snap.avg_fps;
+            stats[1] = snap.avg_frame_ms;
+            stats[2] = snap.low_1pct_fps;
+            stats[3] = snap.low_01pct_fps;
+            stats[4] = snap.p50_ms;
+            stats[5] = snap.p95_ms;
+            stats[6] = snap.p99_ms;
+            stats[7] = snap.min_ms;
+            stats[8] = snap.max_ms;
+            stats[9] = static_cast<double>(snap.total_frames);
+            stats[10] = static_cast<double>(snap.dropped_frames);
+            stats[11] = static_cast<double>(snap.sample_count);
+        }
+    }
+    env->SetDoubleArrayRegion(j_stats, 0, kStatsSize, stats);
+    return j_stats;
+}
+
+jdoubleArray Java_org_citra_citra_1emu_NativeLibrary_getPerfProfilerHistory(JNIEnv* env,
+                                                                          [[maybe_unused]] jobject obj) {
+    std::vector<double> samples;
+    {
+        std::scoped_lock lock{surface_mutex};
+        if (window) {
+            samples = window->GetPerfHistoryMs();
+        }
+    }
+
+    const auto size = static_cast<jsize>(samples.size());
+    jdoubleArray j_history = env->NewDoubleArray(size);
+    if (j_history && size > 0) {
+        env->SetDoubleArrayRegion(j_history, 0, size, samples.data());
+    }
+    return j_history;
 }
 
 void Java_org_citra_citra_1emu_NativeLibrary_run__Ljava_lang_String_2(JNIEnv* env,

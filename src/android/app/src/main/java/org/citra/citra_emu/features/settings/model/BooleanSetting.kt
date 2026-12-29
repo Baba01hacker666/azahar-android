@@ -13,7 +13,7 @@ enum class BooleanSetting(
 ) : AbstractSetting<Boolean> {
     EXPAND_TO_CUTOUT_AREA(SettingKeys.expand_to_cutout_area(), CitraSettings.SECTION_LAYOUT, false),
     SPIRV_SHADER_GEN(SettingKeys.spirv_shader_gen(), CitraSettings.SECTION_RENDERER, true),
-    ASYNC_SHADERS(SettingKeys.async_shader_compilation(), CitraSettings.SECTION_RENDERER, false),
+    ASYNC_SHADERS(SettingKeys.async_shader_compilation(), CitraSettings.SECTION_RENDERER, true),
     DISABLE_SPIRV_OPTIMIZER(
         SettingKeys.disable_spirv_optimizer(),
         CitraSettings.SECTION_RENDERER,
@@ -23,7 +23,6 @@ enum class BooleanSetting(
     ALLOW_PLUGIN_LOADER(SettingKeys.allow_plugin_loader(), CitraSettings.SECTION_SYSTEM, true),
     SWAP_SCREEN(SettingKeys.swap_screen(), CitraSettings.SECTION_LAYOUT, false),
     INSTANT_DEBUG_LOG(SettingKeys.instant_debug_log(), CitraSettings.SECTION_DEBUG, false),
-    ENABLE_RPC_SERVER(SettingKeys.enable_rpc_server(), CitraSettings.SECTION_DEBUG, false),
     TOGGLE_UNIQUE_DATA_CONSOLE_TYPE(
         SettingKeys.toggle_unique_data_console_type(),
         CitraSettings.SECTION_DEBUG,

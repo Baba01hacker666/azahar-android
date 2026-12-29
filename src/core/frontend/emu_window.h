@@ -168,6 +168,9 @@ public:
     /// Polls window events
     virtual void PollEvents() = 0;
 
+    /// Registers the calling renderer worker thread with platform performance hints (ADPF).
+    virtual void RegisterRenderThread() {}
+
     /**
      * Returns a GraphicsContext that the frontend provides that is shared with the emu window. This
      * context can be used from other threads for background graphics computation. If the frontend

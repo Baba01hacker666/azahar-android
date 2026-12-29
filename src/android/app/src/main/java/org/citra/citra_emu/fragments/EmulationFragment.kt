@@ -1497,13 +1497,27 @@ class EmulationFragment :
             val timeGpu = 6
             val timeSwap = 7
             val timeRem = 8
+            val low1PctFps = 2
+            val p95Ms = 5
+            val p99Ms = 6
+            val sampleCount = 11
             perfStatsUpdater = Runnable {
                 val sb = StringBuilder()
                 val perfStats = NativeLibrary.getPerfStats()
+                val profilerStats = NativeLibrary.getPerfProfilerStats()
+                val history = NativeLibrary.getPerfProfilerHistory()
                 val dividerString = "\u00A0\u2502 "
                 if (perfStats[fps] > 0) {
                     if (activeSettings.get(BooleanSetting.PERF_OVERLAY_SHOW_FPS)) {
                         sb.append(String.format("FPS:\u00A0%d", (perfStats[fps] + 0.5).toInt()))
+                        if (profilerStats[sampleCount] > 0) {
+                            sb.append(
+                                String.format(
+                                    "\u00A0(1%% Low:\u00A0%.0f)",
+                                    profilerStats[low1PctFps]
+                                )
+                            )
+                        }
                     }
 
                     if (activeSettings.get(BooleanSetting.PERF_OVERLAY_SHOW_FRAMETIME)) {
@@ -1519,6 +1533,15 @@ class EmulationFragment :
                                 (perfStats[timeRem] * 1000.0f).toFloat()
                             )
                         )
+                        if (profilerStats[sampleCount] > 0) {
+                            sb.append(
+                                String.format(
+                                    " P95:\u00A0%.1fms P99:\u00A0%.1fms",
+                                    profilerStats[p95Ms],
+                                    profilerStats[p99Ms]
+                                )
+                            )
+                        }
                     }
 
                     if (activeSettings.get(BooleanSetting.PERF_OVERLAY_SHOW_SPEED)) {
@@ -1563,24 +1586,31 @@ class EmulationFragment :
                         binding.performanceOverlayShowText.setBackgroundResource(
                             R.color.citra_transparent_black
                         )
+                        binding.performanceOverlayGraph.setBackgroundResource(
+                            R.color.citra_transparent_black
+                        )
                     } else {
                         binding.performanceOverlayShowText.setBackgroundResource(0)
+                        binding.performanceOverlayGraph.setBackgroundResource(0)
                     }
 
                     binding.performanceOverlayShowText.text = sb.toString()
                 }
+                binding.performanceOverlayGraph.setFrameTimes(history)
                 perfStatsUpdateHandler.postDelayed(perfStatsUpdater!!, 1000)
             }
             perfStatsUpdateHandler.post(perfStatsUpdater!!)
-            binding.performanceOverlayShowText.visibility = View.VISIBLE
+            binding.performanceOverlayContainer.visibility = View.VISIBLE
+            binding.performanceOverlayGraph.visibility = View.VISIBLE
         } else {
-            binding.performanceOverlayShowText.visibility = View.GONE
+            binding.performanceOverlayContainer.visibility = View.GONE
+            binding.performanceOverlayGraph.visibility = View.GONE
         }
     }
 
     private fun updateStatsPosition(position: Int) {
         val params =
-            binding.performanceOverlayShowText.layoutParams as CoordinatorLayout.LayoutParams
+            binding.performanceOverlayContainer.layoutParams as CoordinatorLayout.LayoutParams
         val padding = (20 * resources.displayMetrics.density).toInt() // 20dp
         params.setMargins(padding, 0, padding, 0)
 
@@ -1610,7 +1640,7 @@ class EmulationFragment :
             }
         }
 
-        binding.performanceOverlayShowText.layoutParams = params
+        binding.performanceOverlayContainer.layoutParams = params
     }
 
     private fun getBatteryTemperature(): Float {

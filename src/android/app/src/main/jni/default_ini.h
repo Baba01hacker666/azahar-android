@@ -137,7 +137,7 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 # 1: OpenGL ES, 2: Vulkan (default)
 )") DECLARE_KEY(graphics_api) BOOST_HANA_STRING(R"(
 
-# Whether to compile shaders on multiple worker threads (Vulkan only)
+# Whether to compile shaders on multiple worker threads asynchronously (Vulkan only)
 # 0: Off, 1: On (default)
 )") DECLARE_KEY(async_shader_compilation) BOOST_HANA_STRING(R"(
 

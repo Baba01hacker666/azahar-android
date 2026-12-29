@@ -21,9 +21,9 @@ Use this guide to quickly see what every remaining directory does, whether Andro
 | File / Folder | Purpose | Improvement Opportunities |
 | --- | --- | --- |
 | `native.cpp` | Main JNI entry points between Kotlin/Java and C++ core. | Break up large lifecycle functions if adding new features. |
-| `config.cpp`, `default_ini.h` | Maps Android preferences to core settings. | `enable_rpc_server` is exposed in Android settings UI (`BooleanSetting.kt`, `SettingsFragmentPresenter.kt`). Keep unless removing the RPC Server toggle from Android UI. |
-| `performance_hint.cpp` / `.h` | Android ADPF (`APerformanceHintManager`) wrapper. | Now supports Android 14+ multi-thread sessions (`AddThread` via `APerformanceHint_setThreads`), preferred update rate lookup, and frame counter introspection. |
-| `perf_profiler.cpp` / `.h` | Zero-allocation rolling frame-time profiler (240-frame ring buffer). | Wired into `EmuWindow_Android::ReportFrameWork()`. Logs JSON snapshots every 300 frames (`PerfProfiler: {...}`). Unit-tested on Linux with `g++`. |
+| `config.cpp`, `default_ini.h` | Maps Android preferences to core settings. | The RPC Server setting is no longer exposed in the Android UI since `ENABLE_SCRIPTING=OFF`; generated key/config plumbing is kept for save compatibility. |
+| `performance_hint.cpp` / `.h` | Android ADPF (`APerformanceHintManager`) wrapper. | Thread-safe Android 14+ multi-thread sessions (`AddThread` via `APerformanceHint_setThreads`), emulation + renderer thread registration, preferred update rate lookup, and frame counter introspection. |
+| `perf_profiler.cpp` / `.h` | Zero-allocation rolling frame-time profiler (240-frame ring buffer). | Thread-safe, wired into `EmuWindow_Android::ReportFrameWork()`, logs JSON snapshots every 300 frames, and exposes live stats/history to the overlay graph via JNI. Unit-tested on Linux with `g++`. |
 | `emu_window/` | Connects `ANativeWindow` to Vulkan/GLES renderer. | Audit swapchain recreation, surface resizing, and frame pacing. |
 | `input_manager.cpp`, `ndk_motion.cpp` | Controller, touch, and gyro/accel input handling. | Reduce input-to-frame latency and add per-game touch layout improvements. |
 | `applets/`, `camera/`, `cheats/`, `multiplayer/` | Android implementations of 3DS system applets, camera, cheats, and rooms. | Feature expansion targets (cheat UI, camera reliability). |
@@ -37,8 +37,8 @@ Use this guide to quickly see what every remaining directory does, whether Andro
 ## Top Candidates to Investigate Next
 
 1. **Feral `gamemode` (done):** Now excluded from Android builds via `UNIX AND NOT APPLE AND NOT ANDROID` in `externals/CMakeLists.txt` and `src/common/CMakeLists.txt`.
-2. **`ENABLE_SCRIPTING` (done):** Now disabled via `-DENABLE_SCRIPTING=OFF` in `build.gradle.kts` (`RPC::Server` is compiled out in `src/core/core.cpp`). The Android UI toggle can be removed in a follow-up cleanup.
+2. **`ENABLE_SCRIPTING` (done):** Disabled via `-DENABLE_SCRIPTING=OFF` in `build.gradle.kts` (`RPC::Server` is compiled out in `src/core/core.cpp`) and the Android RPC Server toggle has been removed from Settings.
 3. **Audit `externals/`:** `catch2`, `libusb`, `sdl2`, `discord-rpc`, `libretro-common`, and `gamemode` are skipped on Android; `oaknut` is ARM64-only, `xbyak` is x86_64-only, and `libadrenotools` is Android ARM64-only.
 4. **Evaluate audio backends:** Confirm whether both Cubeb and OpenAL are needed on Android or if one can be removed to shrink APK size and build time.
-5. **Hook renderer thread TID into ADPF:** Call `performance_hint->AddThread(tid)` once the Vulkan/GLES presentation thread is active on Android 14+.
-6. **Surface `PerfProfiler` stats in UI:** Expose `PerfProfiler::Snapshot` via JNI so the in-game overlay can render live 1% low FPS and frametime graphs.
+5. **ADPF renderer threads and overlay telemetry (done):** Renderer present/scheduler threads register with ADPF, and the overlay shows 1% low FPS, p95/p99 frametimes, and a live frametime graph.
+6. **Per-game performance profiles:** Add Battery / Balanced / Performance presets backed by settings overlays.

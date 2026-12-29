@@ -26,6 +26,37 @@ object GpuDriverHelper {
     var driverInstallationPath: String? = null
     private var hookLibPath: String? = null
 
+    enum class GpuDriverPreset {
+        ADRENO,
+        MALI,
+        XCLIPSE,
+        GENERIC
+    }
+
+    /**
+     * Cached GPU vendor preset used by the driver manager to show vendor-specific recommendations.
+     * libadrenotools custom drivers are only supported on Qualcomm Adreno GPUs.
+     */
+    val gpuDriverPreset: GpuDriverPreset by lazy {
+        if (isAdrenoGpu()) {
+            return@lazy GpuDriverPreset.ADRENO
+        }
+        val renderer =
+            runCatching { GraphicsUtil.openGLRendererString.lowercase() }.getOrDefault("")
+        when {
+            renderer.contains("adreno") -> GpuDriverPreset.ADRENO
+            renderer.contains("mali") -> GpuDriverPreset.MALI
+            renderer.contains("xclipse") -> GpuDriverPreset.XCLIPSE
+            else -> GpuDriverPreset.GENERIC
+        }
+    }
+
+    val gpuRendererName: String
+        get() = runCatching { GraphicsUtil.openGLRendererString }
+            .getOrDefault("")
+            .takeUnless { it.isBlank() || it == "Unknown" }
+            ?: "Unknown GPU"
+
     val driverStoragePath: DocumentFile
         get() {
             // Bypass directory initialization checks

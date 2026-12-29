@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <mutex>
 #include <string>
+#include <unistd.h>
 #include <android/native_window_jni.h>
 #include "common/android_utils.h"
 #include "common/logging/log.h"
@@ -74,10 +75,17 @@ void EmuWindow_Android::ReportFrameWork() {
     const auto target =
         std::chrono::duration_cast<std::chrono::nanoseconds>(frame_time * TARGET_RATIO);
     const auto actual_work = system.perf_stats->GetLastSystemFrameTime();
-    if (!performance_hint) {
-        performance_hint = std::make_unique<PerformanceHintSession>(target);
+    {
+        std::scoped_lock lock{performance_hint_mutex};
+        if (!performance_hint) {
+            performance_hint = std::make_unique<PerformanceHintSession>(target);
+            for (const int32_t tid : pending_render_tids) {
+                performance_hint->AddThread(tid);
+            }
+            pending_render_tids.clear();
+        }
+        performance_hint->ReportWork(actual_work, target);
     }
-    performance_hint->ReportWork(actual_work, target);
 
     const auto full_frame_target = std::chrono::duration_cast<std::chrono::nanoseconds>(frame_time);
     perf_profiler.RecordFrame(actual_work, full_frame_target);
@@ -114,4 +122,24 @@ void EmuWindow_Android::MakeCurrent() {
 
 void EmuWindow_Android::DoneCurrent() {
     core_context->DoneCurrent();
+}
+
+void EmuWindow_Android::RegisterRenderThread() {
+    if (is_secondary) {
+        return;
+    }
+    const int32_t tid = static_cast<int32_t>(gettid());
+    if (tid <= 0) {
+        return;
+    }
+    std::scoped_lock lock{performance_hint_mutex};
+    if (performance_hint) {
+        performance_hint->AddThread(tid);
+        return;
+    }
+    if (std::find(pending_render_tids.begin(), pending_render_tids.end(), tid) ==
+        pending_render_tids.end()) {
+        pending_render_tids.push_back(tid);
+        LOG_INFO(Frontend, "Queued renderer thread {} for ADPF attachment", tid);
+    }
 }
