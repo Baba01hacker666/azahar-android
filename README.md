@@ -8,6 +8,7 @@
 
 - **Android-first performance:** Faster frame pacing, lower input latency, optimized Vulkan/OpenGL ES rendering paths, and smoother shader compilation on ARM64 SoCs.
 - **Better mobile ergonomics:** Refined touch controls, controller support, thermal/battery-friendly defaults, and streamlined per-game settings.
+- **Android-only CI (Linux):** Streamlined GitHub Actions workflow running on `ubuntu-latest` that builds only Android (`vanilla` and `googleplay` on tags), with Windows, macOS, iOS, and libretro CI/scripts removed.
 - **Faster Android builds:** Tuned Gradle and NDK/CMake defaults aimed at `arm64-v8a` and `x86_64` targets.
 - **Upstream sync:** Based on [azahar-emu/azahar](https://github.com/azahar-emu/azahar), continuing the legacy of **Citra**.
 
