@@ -21,8 +21,9 @@ Use this guide to quickly see what every remaining directory does, whether Andro
 | File / Folder | Purpose | Improvement Opportunities |
 | --- | --- | --- |
 | `native.cpp` | Main JNI entry points between Kotlin/Java and C++ core. | Break up large lifecycle functions if adding new features. |
-| `config.cpp`, `default_ini.h` | Maps Android preferences to core settings. | References `enable_rpc_server` (`ENABLE_SCRIPTING`); removing that setting allows passing `-DENABLE_SCRIPTING=OFF`. |
-| `performance_hint.cpp` / `.h` | Android ADPF (`APerformanceHintManager`) wrapper. | Expand to support thermal/frame-budget presets (Battery / Balanced / Performance) and multi-thread hint sessions (CPU + GPU threads). |
+| `config.cpp`, `default_ini.h` | Maps Android preferences to core settings. | `enable_rpc_server` is exposed in Android settings UI (`BooleanSetting.kt`, `SettingsFragmentPresenter.kt`). Keep unless removing the RPC Server toggle from Android UI. |
+| `performance_hint.cpp` / `.h` | Android ADPF (`APerformanceHintManager`) wrapper. | Now supports Android 14+ multi-thread sessions (`AddThread` via `APerformanceHint_setThreads`), preferred update rate lookup, and frame counter introspection. |
+| `perf_profiler.cpp` / `.h` | Zero-allocation rolling frame-time profiler (240-frame ring buffer). | Wired into `EmuWindow_Android::ReportFrameWork()`. Logs JSON snapshots every 300 frames (`PerfProfiler: {...}`). Unit-tested on Linux with `g++`. |
 | `emu_window/` | Connects `ANativeWindow` to Vulkan/GLES renderer. | Audit swapchain recreation, surface resizing, and frame pacing. |
 | `input_manager.cpp`, `ndk_motion.cpp` | Controller, touch, and gyro/accel input handling. | Reduce input-to-frame latency and add per-game touch layout improvements. |
 | `applets/`, `camera/`, `cheats/`, `multiplayer/` | Android implementations of 3DS system applets, camera, cheats, and rooms. | Feature expansion targets (cheat UI, camera reliability). |
@@ -35,7 +36,8 @@ Use this guide to quickly see what every remaining directory does, whether Andro
 
 ## Top Candidates to Investigate Next
 
-1. **Strip `ENABLE_SCRIPTING`:** Guard or remove `enable_rpc_server` in `src/android/app/src/main/jni/config.cpp` and `default_ini.h`, then pass `-DENABLE_SCRIPTING=OFF` in `build.gradle.kts`.
-2. **Audit `externals/`:** Check which bundled desktop dependencies in `externals/CMakeLists.txt` (e.g. `discord-rpc`, `libusb`, `sdl2`, `catch2`, `gamemode`, `xbyak` on ARM64) are skipped automatically vs safe to prune.
+1. **Decouple Feral `gamemode` on Android:** `externals/CMakeLists.txt` and `src/common/CMakeLists.txt` currently build/link desktop Linux `gamemode` under `UNIX AND NOT APPLE`; guard both with `AND NOT ANDROID`.
+2. **Audit `externals/`:** `catch2`, `libusb`, `sdl2`, `discord-rpc`, and `libretro-common` are already skipped by CMake flags on Android; `oaknut` is ARM64-only, `xbyak` is x86_64-only, and `libadrenotools` is Android ARM64-only.
 3. **Evaluate audio backends:** Confirm whether both Cubeb and OpenAL are needed on Android or if one can be removed to shrink APK size and build time.
-4. **ADPF multi-thread sessions:** Extend `performance_hint.cpp` to pass both the emulation CPU thread and GPU/presentation thread to `APerformanceHint_createSession`.
+4. **Hook renderer thread TID into ADPF:** Call `performance_hint->AddThread(tid)` once the Vulkan/GLES presentation thread is active on Android 14+.
+5. **Surface `PerfProfiler` stats in UI:** Expose `PerfProfiler::Snapshot` via JNI so the in-game overlay can render live 1% low FPS and frametime graphs.

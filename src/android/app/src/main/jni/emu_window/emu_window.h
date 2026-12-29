@@ -10,6 +10,7 @@
 #include <vector>
 #include <EGL/egl.h>
 #include "core/frontend/emu_window.h"
+#include "jni/perf_profiler.h"
 #include "jni/performance_hint.h"
 
 namespace Core {
@@ -76,4 +77,5 @@ protected:
 
 private:
     std::unique_ptr<PerformanceHintSession> performance_hint;
+    PerfProfiler perf_profiler;
 };

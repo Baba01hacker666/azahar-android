@@ -30,6 +30,8 @@ add_library(citra-android SHARED
     ndk_motion.h
     performance_hint.cpp
     performance_hint.h
+    perf_profiler.cpp
+    perf_profiler.h
     system_save_game.cpp
     native_log.cpp
 )

@@ -16,6 +16,7 @@
 
 - [Architecture Overview](docs/ARCHITECTURE.md) — How the Android UI, JNI bridge, emulation core, renderer, audio, and ADPF work together.
 - [Component Guide & Audit](docs/COMPONENTS.md) — What every folder does, whether Android needs it, and what to remove or improve next.
+- [Benchmarks & Profiling](docs/BENCHMARKS.md) — How to capture raw FPS, 1%/0.1% lows, p50/p95/p99 frametimes, and run `tools/benchmark-android.sh`.
 - [Roadmap](docs/ROADMAP.md) — Completed cleanup/optimizations and upcoming Android performance milestones.
 - [Android Module Guide](src/android/README.md) — Product flavors, build types, Gradle tuning, and NDK/CMake flags.
 

@@ -73,10 +73,17 @@ void EmuWindow_Android::ReportFrameWork() {
     const std::chrono::duration<double> frame_time{1.0 / (SCREEN_REFRESH_RATE * speed)};
     const auto target =
         std::chrono::duration_cast<std::chrono::nanoseconds>(frame_time * TARGET_RATIO);
+    const auto actual_work = system.perf_stats->GetLastSystemFrameTime();
     if (!performance_hint) {
         performance_hint = std::make_unique<PerformanceHintSession>(target);
     }
-    performance_hint->ReportWork(system.perf_stats->GetLastSystemFrameTime(), target);
+    performance_hint->ReportWork(actual_work, target);
+
+    const auto full_frame_target = std::chrono::duration_cast<std::chrono::nanoseconds>(frame_time);
+    perf_profiler.RecordFrame(actual_work, full_frame_target);
+    if (perf_profiler.GetTotalFrames() % 300 == 0 && perf_profiler.GetTotalFrames() > 0) {
+        LOG_INFO(Frontend, "PerfProfiler: {}", perf_profiler.GetSnapshot().ToJson());
+    }
 }
 
 void EmuWindow_Android::OnFramebufferSizeChanged() {

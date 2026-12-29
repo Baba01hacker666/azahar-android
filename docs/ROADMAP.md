@@ -10,16 +10,19 @@
 - [x] Remove `AI-POLICY.md`
 - [x] Disable unused Android CMake targets (`-DENABLE_TESTS=OFF`, `-DENABLE_LIBUSB=OFF`, `-DENABLE_QT_TRANSLATION=OFF`)
 - [x] Add architecture, component audit, and roadmap docs under `docs/`
+- [x] Upgrade `PerformanceHintSession` (`performance_hint.{h,cpp}`) with Android 14+ multi-thread ADPF API (`AddThread`), preferred update rate lookup, and reported frame tracking
+- [x] Add zero-allocation `PerfProfiler` (`perf_profiler.{h,cpp}`) wired into `EmuWindow_Android::ReportFrameWork()` with FPS, 1%/0.1% lows, percentiles, dropped frames, and JSON snapshots (verified with host `g++` unit test)
+- [x] Add `tools/benchmark-android.sh` and `docs/BENCHMARKS.md` for repeatable raw `adb` benchmarks
 
 ## Next Up (High Impact)
 
-- [ ] **Disable `ENABLE_SCRIPTING` on Android:** Decouple `enable_rpc_server` from `src/android/app/src/main/jni/config.cpp` and pass `-DENABLE_SCRIPTING=OFF`
-- [ ] **Expand ADPF (`performance_hint.cpp`):** Support multi-thread hint sessions (CPU + renderer threads) and user-selectable power profiles (Battery / Balanced / Performance)
+- [ ] **Guard Feral `gamemode` out of Android builds:** Update `externals/CMakeLists.txt` and `src/common/CMakeLists.txt` (`UNIX AND NOT APPLE AND NOT ANDROID`)
+- [ ] **Attach renderer thread TID to ADPF:** Call `performance_hint->AddThread(tid)` when Vulkan/GLES rendering threads start on Android 14+
+- [ ] **Expose `PerfProfiler` to Kotlin UI:** Add JNI bridge for live 1% low FPS, p95/p99 frametimes, and frametime graph overlay
 - [ ] **Vulkan & shader performance:** Improve async shader compilation, pipeline cache warm-up, and custom driver (`libadrenotools`) presets for Snapdragon/Mali/Xclipse
-- [ ] **Prune `src/tests/` and unused `externals/`:** Audit which `externals/` folders are unused on Android Linux builds and safely trim them
+- [ ] **Decide on `ENABLE_SCRIPTING`:** Keep if Android RPC Server toggle is wanted, or remove UI + `enable_rpc_server` together
 
 ## Later (Features & UX)
 
-- [ ] Expanded in-game performance overlay (frametime graph, thermal throttling, memory usage)
-- [ ] Streamlined per-game performance profiles and quick-toggle presets
-- [ ] ARM64-specific compiler/LTO profiling & benchmarks across real Android devices
+- [ ] Streamlined per-game performance profiles (Battery / Balanced / Performance)
+- [ ] ARM64-specific compiler/LTO profiling & real-device benchmarks using `tools/benchmark-android.sh`
