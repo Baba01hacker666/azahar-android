@@ -238,13 +238,6 @@ if (CITRA_USE_PRECOMPILED_HEADERS)
     endif()
 endif()
 
-# In a linked worktree .git is a file, not a directory; hooks come from the common gitdir.
-if(IS_DIRECTORY ${PROJECT_SOURCE_DIR}/.git AND NOT EXISTS ${PROJECT_SOURCE_DIR}/.git/hooks/pre-commit)
-    message(STATUS "Copying pre-commit hook")
-    file(COPY hooks/pre-commit
-        DESTINATION ${PROJECT_SOURCE_DIR}/.git/hooks)
-endif()
-
 # Use ccache if the user requests it, or if NDK_CCACHE is set on Android
 # =======================================================================
 if (NOT $ENV{NDK_CCACHE} EQUAL "")
