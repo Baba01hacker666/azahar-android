@@ -82,6 +82,7 @@ android {
                     "-DENABLE_SDL2=0", // Don't use SDL
                     "-DENABLE_TESTS=OFF", // Don't build unit test targets for Android APKs
                     "-DENABLE_LIBUSB=OFF", // Desktop GameCube adapter support unused on Android
+                    "-DENABLE_SCRIPTING=OFF", // Disable remote RPC scripting server on Android
                     "-DANDROID_ARM_NEON=true", // cryptopp requires Neon to work
                     "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", // Support Android 15 16KiB page
                     // sizes

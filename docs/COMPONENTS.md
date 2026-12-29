@@ -36,8 +36,9 @@ Use this guide to quickly see what every remaining directory does, whether Andro
 
 ## Top Candidates to Investigate Next
 
-1. **Decouple Feral `gamemode` on Android:** `externals/CMakeLists.txt` and `src/common/CMakeLists.txt` currently build/link desktop Linux `gamemode` under `UNIX AND NOT APPLE`; guard both with `AND NOT ANDROID`.
-2. **Audit `externals/`:** `catch2`, `libusb`, `sdl2`, `discord-rpc`, and `libretro-common` are already skipped by CMake flags on Android; `oaknut` is ARM64-only, `xbyak` is x86_64-only, and `libadrenotools` is Android ARM64-only.
-3. **Evaluate audio backends:** Confirm whether both Cubeb and OpenAL are needed on Android or if one can be removed to shrink APK size and build time.
-4. **Hook renderer thread TID into ADPF:** Call `performance_hint->AddThread(tid)` once the Vulkan/GLES presentation thread is active on Android 14+.
-5. **Surface `PerfProfiler` stats in UI:** Expose `PerfProfiler::Snapshot` via JNI so the in-game overlay can render live 1% low FPS and frametime graphs.
+1. **Feral `gamemode` (done):** Now excluded from Android builds via `UNIX AND NOT APPLE AND NOT ANDROID` in `externals/CMakeLists.txt` and `src/common/CMakeLists.txt`.
+2. **`ENABLE_SCRIPTING` (done):** Now disabled via `-DENABLE_SCRIPTING=OFF` in `build.gradle.kts` (`RPC::Server` is compiled out in `src/core/core.cpp`). The Android UI toggle can be removed in a follow-up cleanup.
+3. **Audit `externals/`:** `catch2`, `libusb`, `sdl2`, `discord-rpc`, `libretro-common`, and `gamemode` are skipped on Android; `oaknut` is ARM64-only, `xbyak` is x86_64-only, and `libadrenotools` is Android ARM64-only.
+4. **Evaluate audio backends:** Confirm whether both Cubeb and OpenAL are needed on Android or if one can be removed to shrink APK size and build time.
+5. **Hook renderer thread TID into ADPF:** Call `performance_hint->AddThread(tid)` once the Vulkan/GLES presentation thread is active on Android 14+.
+6. **Surface `PerfProfiler` stats in UI:** Expose `PerfProfiler::Snapshot` via JNI so the in-game overlay can render live 1% low FPS and frametime graphs.

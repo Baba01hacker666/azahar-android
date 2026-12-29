@@ -1,10 +1,36 @@
 # Android Benchmarking & Profiling Guide
 
-Azahar Android includes a zero-allocation rolling frame-time profiler (`src/android/app/src/main/jni/perf_profiler.{h,cpp}`) wired directly into `EmuWindow_Android::ReportFrameWork()`.
+Azahar Android supports **two** ways to measure performance:
+1. **Raw headless C++ benchmark (no Android device or SDK needed)** — runs anywhere on Linux with `g++`.
+2. **On-device `adb` benchmark** — captures real gameplay FPS, 1%/0.1% lows, frametimes, RAM, and thermals.
 
-## What It Measures
+## 1. Raw Headless Benchmark (No Device Required)
 
-Every **300 frames** (~5 seconds at 60 FPS), the profiler logs a structured JSON snapshot to Android logcat under `Frontend`:
+Run directly on Linux:
+
+```bash
+./tools/run-headless-bench.sh
+```
+
+This compiles `src/android/app/src/main/jni/perf_profiler.cpp` and `tools/bench_perf_profiler.cpp` with `g++ -std=c++20 -O3 -Wall -Wextra -Werror`, runs correctness assertions (empty window, 1%/0.1% low math, ring-buffer wrap-around, reset), and prints raw throughput.
+
+### Reference Baseline (x86_64 Linux, `g++ -O3`)
+
+```text
+=== Azahar Android Headless Benchmark (PerfProfiler) ===
+Correctness checks : PASS
+RecordFrame        : 5000000 frames in 0.02 s | 3.05 ns/frame | 327.40 M frames/s
+GetSnapshot (240)  : 25000 snaps in 0.04 s | 1.52 us/snap | 657524.34 snaps/s
+ToJson             : 50000 calls in 0.06 s | 1.16 us/call | 188.21 MB/s
+```
+
+At 60 FPS (16.67 ms per frame), `RecordFrame` overhead is **~0.000018%** of one frame.
+
+The `headless-bench` job in `.github/workflows/build.yml` runs this check automatically on every push and pull request.
+
+## 2. On-Device `PerfProfiler` Metrics
+
+Every **300 frames** (~5 seconds at 60 FPS), `EmuWindow_Android::ReportFrameWork()` logs a structured JSON snapshot to Android logcat under `Frontend`:
 
 ```text
 PerfProfiler: {"avg_fps":58.82,"avg_frame_ms":17.000,"low_1pct_fps":20.00,"low_01pct_fps":20.00,"p50_ms":16.667,"p95_ms":16.667,"p99_ms":17.000,"min_ms":16.667,"max_ms":50.000,"total_frames":100,"dropped_frames":1,"sample_count":100}
@@ -21,33 +47,17 @@ PerfProfiler: {"avg_fps":58.82,"avg_frame_ms":17.000,"low_1pct_fps":20.00,"low_0
 | `total_frames` | Total frames recorded since surface start |
 | `dropped_frames` | Cumulative frames exceeding `1.15x` the target frame budget |
 
-## Running a Device Benchmark
+## 3. Running an On-Device Benchmark
 
-Connect an Android device with USB debugging enabled, launch a game, and run:
+When a phone is available with USB debugging enabled:
 
 ```bash
 ./tools/benchmark-android.sh 60
 ```
 
-Optional second argument overrides the package name (for example `org.azahar_emu.azahar.debug` or `io.github.lime3ds.android`):
-
-```bash
-./tools/benchmark-android.sh 60 org.azahar_emu.azahar.debug
-```
-
-Results are saved to `benchmarks/<UTC_TIMESTAMP>/`:
+Pass a second argument to override the package name (for example `org.azahar_emu.azahar.debug` or `io.github.lime3ds.android`). Results are saved to `benchmarks/<UTC_TIMESTAMP>/`:
 - `device.txt` — Model, SoC, Android version, SDK, ABI
 - `profiler.jsonl` — Raw machine-readable `PerfProfiler` JSON lines
 - `gfxinfo_framestats.txt` — SurfaceFlinger/UI presentation timings
 - `meminfo.txt` — RAM footprint snapshot
 - `thermal_start.txt` / `thermal_end.txt` — Thermal throttling state before & after
-
-## Host Unit Test for `PerfProfiler`
-
-You can verify the profiler math locally on Linux without an Android SDK:
-
-```bash
-g++ -std=c++20 -Wall -Wextra -Werror -Isrc/android/app/src/main/jni \
-  src/android/app/src/main/jni/perf_profiler.cpp test_perf_profiler.cpp -o /tmp/test_perf_profiler
-/tmp/test_perf_profiler
-```

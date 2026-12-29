@@ -13,14 +13,16 @@
 - [x] Upgrade `PerformanceHintSession` (`performance_hint.{h,cpp}`) with Android 14+ multi-thread ADPF API (`AddThread`), preferred update rate lookup, and reported frame tracking
 - [x] Add zero-allocation `PerfProfiler` (`perf_profiler.{h,cpp}`) wired into `EmuWindow_Android::ReportFrameWork()` with FPS, 1%/0.1% lows, percentiles, dropped frames, and JSON snapshots (verified with host `g++` unit test)
 - [x] Add `tools/benchmark-android.sh` and `docs/BENCHMARKS.md` for repeatable raw `adb` benchmarks
+- [x] Disable `ENABLE_SCRIPTING` on Android (`-DENABLE_SCRIPTING=OFF` in `build.gradle.kts`, compiling out `RPC::Server`)
+- [x] Guard desktop Linux Feral `gamemode` out of Android builds (`externals/CMakeLists.txt` & `src/common/CMakeLists.txt`)
+- [x] Add raw headless C++ benchmark suite (`tools/bench_perf_profiler.cpp`, `tools/run-headless-bench.sh`) and `headless-bench` CI job
 
 ## Next Up (High Impact)
 
-- [ ] **Guard Feral `gamemode` out of Android builds:** Update `externals/CMakeLists.txt` and `src/common/CMakeLists.txt` (`UNIX AND NOT APPLE AND NOT ANDROID`)
 - [ ] **Attach renderer thread TID to ADPF:** Call `performance_hint->AddThread(tid)` when Vulkan/GLES rendering threads start on Android 14+
 - [ ] **Expose `PerfProfiler` to Kotlin UI:** Add JNI bridge for live 1% low FPS, p95/p99 frametimes, and frametime graph overlay
 - [ ] **Vulkan & shader performance:** Improve async shader compilation, pipeline cache warm-up, and custom driver (`libadrenotools`) presets for Snapdragon/Mali/Xclipse
-- [ ] **Decide on `ENABLE_SCRIPTING`:** Keep if Android RPC Server toggle is wanted, or remove UI + `enable_rpc_server` together
+- [ ] **Optional UI cleanup:** Remove the unused "Enable RPC Server" toggle from Android settings XML/Kotlin since `ENABLE_SCRIPTING=OFF`
 
 ## Later (Features & UX)
 

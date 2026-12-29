@@ -12,6 +12,17 @@ permissions:
   contents: read
 
 jobs:
+  headless-bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check shell scripts syntax
+        run: |
+          bash -n tools/benchmark-android.sh
+          bash -n tools/run-headless-bench.sh
+      - name: Run raw headless C++ profiler benchmark
+        run: ./tools/run-headless-bench.sh
+
   android:
     runs-on: ubuntu-latest
     strategy:
