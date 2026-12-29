@@ -207,28 +207,7 @@ if (ENABLE_TESTS)
     add_subdirectory(tests)
 endif()
 
-if (ENABLE_QT)
-    add_subdirectory(citra_qt)
-endif()
-
-if (ENABLE_QT) # Or any other hypothetical future frontends
-    add_subdirectory(citra_cli)
-    add_subdirectory(citra_meta)
-endif()
-
-if (ENABLE_LIBRETRO)
-    add_subdirectory(citra_libretro)
-endif()
-
-if (ENABLE_ROOM)
-    add_subdirectory(citra_room)
-endif()
-
-if (ENABLE_ROOM_STANDALONE)
-    add_subdirectory(citra_room_standalone)
-endif()
-
-if (ANDROID AND NOT ENABLE_LIBRETRO)
+if (ANDROID)
     add_subdirectory(android/app/src/main/jni)
     target_include_directories(citra-android PRIVATE android/app/src/main)
 endif()
