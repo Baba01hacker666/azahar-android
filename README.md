@@ -12,14 +12,24 @@
 - **Faster Android builds:** Tuned Gradle and NDK/CMake defaults aimed at `arm64-v8a` and `x86_64` targets.
 - **Upstream sync:** Based on [azahar-emu/azahar](https://github.com/azahar-emu/azahar), continuing the legacy of **Citra**.
 
-## Roadmap
+## Documentation
 
-- [ ] ARM64 & NDK compiler/LTO performance tuning for `release` builds
-- [ ] Pre-configured Vulkan / custom driver (`libadrenotools`) presets for Snapdragon, Mali, and Xclipse GPUs
-- [ ] Expanded in-game performance overlay (frametime graph, thermal throttling & memory indicators)
-- [ ] Improved async shader compilation and pipeline cache warm-up on Android
-- [ ] Game-specific performance profiles and quick-toggle presets (Battery Saver / Balanced / Performance)
-- [ ] Android-only CI workflow to build and publish signed/unsigned APKs faster
+- [Architecture Overview](docs/ARCHITECTURE.md) — How the Android UI, JNI bridge, emulation core, renderer, audio, and ADPF work together.
+- [Component Guide & Audit](docs/COMPONENTS.md) — What every folder does, whether Android needs it, and what to remove or improve next.
+- [Roadmap](docs/ROADMAP.md) — Completed cleanup/optimizations and upcoming Android performance milestones.
+- [Android Module Guide](src/android/README.md) — Product flavors, build types, Gradle tuning, and NDK/CMake flags.
+
+## Roadmap (Highlights)
+
+- [x] Android-only Linux CI workflow (`.github/workflows/build.yml`)
+- [x] Remove desktop, Windows, macOS, iOS, libretro, room, and installer code/assets
+- [x] Disable unused Android CMake targets (`ENABLE_TESTS`, `ENABLE_LIBUSB`, `ENABLE_QT_TRANSLATION`)
+- [ ] Disable `ENABLE_SCRIPTING` on Android after decoupling `enable_rpc_server`
+- [ ] Expand ADPF (`performance_hint.cpp`) with multi-thread hint sessions and power presets
+- [ ] Vulkan / custom driver (`libadrenotools`) presets and async shader/pipeline cache improvements
+- [ ] Expanded in-game performance overlay (frametime graph, thermal & memory indicators)
+
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the full roadmap.
 
 ## Installation
 
