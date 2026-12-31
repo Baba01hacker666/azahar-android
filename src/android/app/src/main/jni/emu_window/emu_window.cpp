@@ -7,8 +7,8 @@
 #include <cstdlib>
 #include <mutex>
 #include <string>
-#include <unistd.h>
 #include <android/native_window_jni.h>
+#include <unistd.h>
 #include "common/android_utils.h"
 #include "common/logging/log.h"
 #include "common/settings.h"

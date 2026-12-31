@@ -89,8 +89,7 @@ PipelineCache::PipelineCache(const Instance& instance_, Scheduler& scheduler_,
       update_queue{update_queue_},
       // Leave CPU headroom for the emulation, renderer and present threads. Pipeline
       // builds and shader compilation happen in bursts, so cap each pool at 4 threads.
-      num_worker_threads{
-          std::clamp(std::max(std::thread::hardware_concurrency(), 2U) / 2, 1U, 4U)},
+      num_worker_threads{std::clamp(std::max(std::thread::hardware_concurrency(), 2U) / 2, 1U, 4U)},
       pipeline_workers{num_worker_threads, "Pipeline workers"},
       shader_workers{num_worker_threads, "Shader workers"},
       descriptor_heaps{

@@ -50,8 +50,7 @@ void Scheduler::CommandChunk::ExecuteAll(vk::CommandBuffer cmdbuf) {
 
 Scheduler::Scheduler(const Instance& instance, Frontend::EmuWindow* window)
     : master_semaphore{MakeMasterSemaphore(instance)},
-      command_pool{instance, master_semaphore.get()}, use_worker_thread{true},
-      emu_window{window} {
+      command_pool{instance, master_semaphore.get()}, use_worker_thread{true}, emu_window{window} {
     AllocateWorkerCommandBuffers();
     if (use_worker_thread) {
         AcquireNewChunk();

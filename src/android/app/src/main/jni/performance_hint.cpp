@@ -69,11 +69,13 @@ PerformanceHintSession::PerformanceHintSession(std::chrono::nanoseconds target)
         if (api->get_preferred_rate) {
             preferred_update_rate_ns = api->get_preferred_rate(manager);
         }
-        session = api->create_session(manager, thread_ids.data(), thread_ids.size(), target.count());
+        session =
+            api->create_session(manager, thread_ids.data(), thread_ids.size(), target.count());
     }
     if (session) {
         LOG_INFO(Frontend,
-                 "Performance hint session created (tid={}, target={} us, preferred_rate={} us, multi_thread={})",
+                 "Performance hint session created (tid={}, target={} us, preferred_rate={} us, "
+                 "multi_thread={})",
                  tid, target.count() / 1000, preferred_update_rate_ns / 1000,
                  api->set_threads != nullptr);
     } else {

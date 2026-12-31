@@ -1050,8 +1050,8 @@ jdoubleArray Java_org_citra_citra_1emu_NativeLibrary_getPerfStats(JNIEnv* env,
     return j_stats;
 }
 
-jdoubleArray Java_org_citra_citra_1emu_NativeLibrary_getPerfProfilerStats(JNIEnv* env,
-                                                                         [[maybe_unused]] jobject obj) {
+jdoubleArray Java_org_citra_citra_1emu_NativeLibrary_getPerfProfilerStats(
+    JNIEnv* env, [[maybe_unused]] jobject obj) {
     constexpr jsize kStatsSize = 12;
     jdoubleArray j_stats = env->NewDoubleArray(kStatsSize);
     if (!j_stats) {
@@ -1081,8 +1081,8 @@ jdoubleArray Java_org_citra_citra_1emu_NativeLibrary_getPerfProfilerStats(JNIEnv
     return j_stats;
 }
 
-jdoubleArray Java_org_citra_citra_1emu_NativeLibrary_getPerfProfilerHistory(JNIEnv* env,
-                                                                          [[maybe_unused]] jobject obj) {
+jdoubleArray Java_org_citra_citra_1emu_NativeLibrary_getPerfProfilerHistory(
+    JNIEnv* env, [[maybe_unused]] jobject obj) {
     std::vector<double> samples;
     {
         std::scoped_lock lock{surface_mutex};

@@ -25,7 +25,8 @@ public:
     void ReportWork(std::chrono::nanoseconds actual, std::chrono::nanoseconds target);
 
     /// Attaches an additional worker thread (e.g., renderer thread) to the hint session.
-    /// Returns true if the thread set was updated (requires Android 14+ APerformanceHint_setThreads).
+    /// Returns true if the thread set was updated (requires Android 14+
+    /// APerformanceHint_setThreads).
     bool AddThread(int32_t tid);
 
     /// Returns true if an active ADPF session was successfully created.

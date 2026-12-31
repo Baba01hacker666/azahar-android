@@ -36,8 +36,8 @@ double WorstPercentAvgNs(const std::int64_t* sorted, std::size_t count, double f
     if (count == 0) {
         return 0.0;
     }
-    const std::size_t worst_n =
-        std::max<std::size_t>(1, static_cast<std::size_t>(std::ceil(static_cast<double>(count) * fraction)));
+    const std::size_t worst_n = std::max<std::size_t>(
+        1, static_cast<std::size_t>(std::ceil(static_cast<double>(count) * fraction)));
     double sum = 0.0;
     for (std::size_t i = count - worst_n; i < count; ++i) {
         sum += static_cast<double>(sorted[i]);
@@ -75,7 +75,8 @@ void PerfProfiler::RecordFrame(std::chrono::nanoseconds frame_time,
     ++total_frames;
 
     if (target_time.count() > 0 &&
-        static_cast<double>(ns) > static_cast<double>(target_time.count()) * kDropThresholdMultiplier) {
+        static_cast<double>(ns) >
+            static_cast<double>(target_time.count()) * kDropThresholdMultiplier) {
         ++dropped_frames;
     }
 }
@@ -127,8 +128,7 @@ std::vector<double> PerfProfiler::GetRecentFrameTimesMs() const {
     if (sample_count == 0) {
         return history;
     }
-    const std::size_t start =
-        sample_count < kWindowSize ? 0 : write_index % kWindowSize;
+    const std::size_t start = sample_count < kWindowSize ? 0 : write_index % kWindowSize;
     for (std::size_t i = 0; i < sample_count; ++i) {
         const std::size_t index = (start + i) % kWindowSize;
         history.push_back(NsToMs(static_cast<double>(samples_ns[index])));
