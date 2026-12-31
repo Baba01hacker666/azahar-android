@@ -68,9 +68,19 @@ struct FSUniformData {
     alignas(16) std::array<Common::Vec4f, 2> lighting_lut_scale;
     // Color+alpha multipliers of stages 2i and 2i+1
     alignas(16) std::array<Common::Vec4f, 3> tev_scale;
+    alignas(16) std::array<u32, 16> gas_lut; // 8 color differences, then 8 colors
+    u32 gas_light_xy;
+    u32 gas_light_z;
+    u32 gas_light_z_color;
+    u32 gas_delta_z_depth;
+    float gas_attenuation;
+    float gas_acc_max;
+    int gas_acc_max_from_feedback;
+    int gas_depth_density;
+    int gas_depth_d16;
 };
 
-static_assert(sizeof(FSUniformData) == 0x580,
+static_assert(sizeof(FSUniformData) == 0x5F0,
               "The size of the UniformData does not match the structure in the shader");
 static_assert(sizeof(FSUniformData) < 16384,
               "UniformData structure must be less than 16kb as per the OpenGL spec");
@@ -106,11 +116,10 @@ static_assert(sizeof(VSUniformData) < 16384,
 struct VSPicaUniformData {
     void SetFromRegs(const ShaderSetup& setup);
 
-    u32 b;
     alignas(16) std::array<Common::Vec4u, 4> i;
     alignas(16) std::array<Common::Vec4f, 96> f;
 };
-static_assert(sizeof(VSPicaUniformData) == 1616,
+static_assert(sizeof(VSPicaUniformData) == 1600,
               "The size of the VSPicaUniformData does not match the structure in the shader");
 static_assert(sizeof(VSPicaUniformData) < 16384,
               "VSPicaUniformData structure must be less than 16kb as per the OpenGL spec");
