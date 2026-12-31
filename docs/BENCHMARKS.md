@@ -57,7 +57,7 @@ When a phone is available with USB debugging enabled:
 ./tools/benchmark-android.sh 60
 ```
 
-Pass a second argument to override the package name (for example `org.azahar_emu.azahar.debug` or `io.github.lime3ds.android`). Results are saved to `benchmarks/<UTC_TIMESTAMP>/`:
+Pass a second argument to override the package name (for example `io.github.baba01hacker666.azahar.debug` or `io.github.baba01hacker666.azahar.play`). Results are saved to `benchmarks/<UTC_TIMESTAMP>/`:
 - `device.txt` — Model, SoC, Android version, SDK, ABI
 - `profiler.jsonl` — Raw machine-readable `PerfProfiler` JSON lines
 - `gfxinfo_framestats.txt` — SurfaceFlinger/UI presentation timings

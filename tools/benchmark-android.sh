@@ -4,7 +4,7 @@
 set -euo pipefail
 
 DURATION="${1:-30}"
-PACKAGE="${2:-org.azahar_emu.azahar}"
+PACKAGE="${2:-io.github.baba01hacker666.azahar}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 OUT_DIR="benchmarks/${STAMP}"
 

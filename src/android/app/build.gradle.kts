@@ -61,9 +61,8 @@ android {
     }
 
     defaultConfig {
-        // The application ID refers to Lime3DS to allow for
-        // the Play Store listing, which was originally set up for Lime3DS, to still be used.
-        applicationId = "org.azahar_emu.azahar"
+        // Fork-specific application ID so it can be installed alongside upstream Azahar.
+        applicationId = "io.github.baba01hacker666.azahar"
         minSdk = 29
         targetSdk = 37
         versionCode = autoVersion
@@ -184,7 +183,7 @@ android {
         register("googlePlay") {
             dimension = "version"
             versionNameSuffix = "-googleplay"
-            applicationId = "io.github.lime3ds.android"
+            applicationId = "io.github.baba01hacker666.azahar.play"
         }
     }
 
@@ -323,5 +322,6 @@ android.applicationVariants.configureEach {
             }
         }
     }
+    tasks.named("assemble$capitalizedName").configure { finalizedBy(copyTask) }
     tasks.named("bundle$capitalizedName").configure { finalizedBy(copyTask) }
 }
